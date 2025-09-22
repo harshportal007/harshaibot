@@ -1,0 +1,8 @@
+﻿{
+  "inputs": "<json>{\"ok\": true}</json>",
+  "parameters": {
+    "return_full_text": false,
+    "max_new_tokens": 8,
+    "stop": ["</json>"]
+  }
+}
