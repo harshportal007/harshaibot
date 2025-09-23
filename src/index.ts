@@ -274,15 +274,9 @@ bot.command("img", async (ctx) => {
   const body = raw.replace(/^\/img(@\w+)?\s*/i, "");
   const { flags, clean } = parseFlags(body);
   const desc = clean.trim();
-  const id = ctx.from?.id!;
-const p = getPrefs(id);
-let prompt = desc;
-try {
-  const out = await aiGeneratePrompts(desc);
-  prompt = out.image || out.banana || desc;
-} catch { /* keep prompt = desc */ }
-prompt
-  if (!desc) return ctx.reply("Usage: /img <desc> [--w 768 --h 1024 --steps 30 --guidance 7.5 --seed 123 --model repo/name]");
+  if (!desc) {
+    return ctx.reply("Usage: /img <desc> [--w 768 --h 1024 --steps 30 --guidance 7.5 --seed 123 --model repo/name]");
+  }
 
   if (flags.model) setImageModel(flags.model);
 
@@ -293,15 +287,13 @@ prompt
     const id = ctx.from?.id!;
     const p = getPrefs(id);
 
-    // Try to craft an image prompt; fall back to user text if AI fails
+    // LLM-crafted prompt with safe fallback to user text
     let prompt = desc;
     try {
       const out = await aiGeneratePrompts(desc);
       prompt = out.image || out.banana || desc;
-    } catch {
-      // keep prompt = desc
-    }
-    prompt = applyStyle(prompt, p.style);
+    } catch { /* keep prompt = desc */ }
+    prompt = applyStyle(prompt || promptizeImage(desc, STYLE_SNIPPETS[p.style || "none"]), p.style);
 
     const w = flags.w ? parseInt(flags.w, 10) : (p.imgW || undefined);
     const h = flags.h ? parseInt(flags.h, 10) : (p.imgH || undefined);
@@ -323,17 +315,9 @@ bot.command("vid", async (ctx) => {
   const body = raw.replace(/^\/vid(@\w+)?\s*/i, "");
   const { flags, clean } = parseFlags(body);
   const desc = clean.trim();
-  const id = ctx.from?.id!;
-const p = getPrefs(id);
-
-let prompt = desc;
-try {
-  const out = await aiGeneratePrompts(desc);
-  prompt = out.video || out.image || out.banana || desc;
-} catch { /* keep prompt = desc */ }
-prompt = applyStyle(prompt || promptizeVideo(desc, STYLE_SNIPPETS[p.style || "none"]), p.style);
-
-  if (!desc) return ctx.reply("Usage: /vid <desc> [--w 512 --h 320 --sec 4 --fps 8 --seed 123 --model repo/name]");
+  if (!desc) {
+    return ctx.reply("Usage: /vid <desc> [--w 512 --h 320 --sec 4 --fps 8 --seed 123 --model repo/name]");
+  }
 
   if (flags.model) setVideoModel(flags.model);
 
@@ -344,15 +328,13 @@ prompt = applyStyle(prompt || promptizeVideo(desc, STYLE_SNIPPETS[p.style || "no
     const id = ctx.from?.id!;
     const p = getPrefs(id);
 
-    // Try to craft a video prompt; fall back to user text if AI fails
+    // LLM-crafted prompt with safe fallback to user text
     let prompt = desc;
     try {
       const out = await aiGeneratePrompts(desc);
       prompt = out.video || out.image || out.banana || desc;
-    } catch {
-      // keep prompt = desc
-    }
-    prompt = applyStyle(prompt, p.style);
+    } catch { /* keep prompt = desc */ }
+    prompt = applyStyle(prompt || promptizeVideo(desc, STYLE_SNIPPETS[p.style || "none"]), p.style);
 
     const w = flags.w ? parseInt(flags.w, 10) : (p.vidW || undefined);
     const h = flags.h ? parseInt(flags.h, 10) : (p.vidH || undefined);
@@ -367,6 +349,7 @@ prompt = applyStyle(prompt || promptizeVideo(desc, STYLE_SNIPPETS[p.style || "no
     await ctx.reply("❌ Video generation failed. Try fewer objects or smaller size.");
   }
 });
+
 
 // Admin: switch models at runtime
 bot.command("setimagemodel", async (ctx) => {

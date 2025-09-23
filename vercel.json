@@ -1,4 +1,5 @@
 {
-  "functions": { "api/bot.ts": { "runtime": "nodejs20.x", "maxDuration": 60, "memory": 1024 } },
-  "routes": [{ "src": "/api/bot/(.*)", "dest": "/api/bot.ts" }]
+  "functions": {
+    "api/**/*.ts": { "runtime": "nodejs20.x", "maxDuration": 60, "memory": 1024 }
+  }
 }
